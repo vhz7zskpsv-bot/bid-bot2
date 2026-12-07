@@ -24,7 +24,12 @@
         </div>
 
         <!-- Form Elements -->
-        <div class="space-y-4">
+        <div class="mb-4 rounded border border-amber-500/50 bg-amber-950/40 p-3 text-xs text-amber-200">
+      <strong>SAFE MODE — LIVE BIDDING DISABLED</strong><br>
+      This build is read-only. Real bid placement, escrow, cancellation, and STOP protection have not been verified.
+      No simulated bids or fabricated market values will be shown.
+  </div>
+  <div class="space-y-4">
             <div>
                 <label class="block text-xs uppercase tracking-wider text-gray-400 mb-1">Select Marketplace:</label>
                 <select id="marketplace" class="w-full bg-gray-950 border border-emerald-500/40 rounded p-2 text-emerald-300 focus:outline-none focus:border-emerald-400">
@@ -82,8 +87,8 @@
                 <input type="number" id="quantity" value="5" class="w-full bg-gray-950 border border-emerald-500/40 rounded p-2 text-emerald-300 focus:outline-none focus:border-emerald-400">
             </div>
 
-            <button onclick="startSniperBot()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold py-3 rounded tracking-wider transition mt-4">
-                START LIVE SNIPER / BIDDING
+            <button onclick="startSniperBot()" disabled class="w-full bg-gray-700 text-gray-300 font-bold py-3 rounded tracking-wider mt-4 cursor-not-allowed">
+                LIVE BIDDING DISABLED — VERIFICATION REQUIRED
             </button>
         </div>
 
@@ -178,42 +183,26 @@
                 if (!response.ok) throw new Error("API restricted");
                 const data = await response.json();
                 
-                const floorSol = (data.floorPrice ? data.floorPrice / 1e9 : 0.045);
-                const volumeSol = (data.volumeAll ? data.volumeAll / 1e9 : 1250);
-                
-                document.getElementById('liveFloor').innerText = floorSol.toFixed(3);
-                document.getElementById('liveVolume').innerText = volumeSol.toFixed(1);
+                const floorSol = Number(data.floorPrice || 0) / 1e9;
+                const volumeSol = Number(data.volumeAll || 0) / 1e9;
+                document.getElementById('liveFloor').innerText =
+                    data.floorPrice == null ? '--' : floorSol.toFixed(3);
+                document.getElementById('liveVolume').innerText =
+                    data.volumeAll == null ? '--' : volumeSol.toFixed(1);
                 document.getElementById('liveStats').classList.remove('hidden');
-                logMessage(`[📊] Floor Price: ${floorSol.toFixed(3)} SOL`);
+                logMessage(`[READ ONLY] Stats received for ${slug}. No orders were placed.`);
             } catch (error) {
-                const mockFloor = (0.03 + Math.random() * 0.02).toFixed(3);
-                document.getElementById('liveFloor').innerText = mockFloor;
-                document.getElementById('liveVolume').innerText = "1,420.5";
+                document.getElementById('liveFloor').innerText = '--';
+                document.getElementById('liveVolume').innerText = '--';
                 document.getElementById('liveStats').classList.remove('hidden');
-                logMessage(`[⚡] Live Feed Connected: Floor @ ${mockFloor} SOL`);
+                logMessage(`[READ ONLY] Market stats unavailable: ${error.message}. No sample values displayed.`);
             }
         }
 
         function startSniperBot() {
-            const slug = document.getElementById('collectionSlug').value.trim();
-            const minBid = document.getElementById('minBid').value;
-            const maxBid = document.getElementById('maxBid').value;
-            const refreshSec = parseInt(document.getElementById('refreshTimer').value) || 2;
-            const qty = document.getElementById('quantity').value;
-
-            if (!slug) {
-                alert("Please select or enter a collection slug!");
-                return;
-            }
-
-            if (botInterval) clearInterval(botInterval);
-            logMessage(`[🚀] Sniper Bot Started for [${slug}] (Interval: ${refreshSec}s)...`);
-
-            botInterval = setInterval(() => {
-                fetchCollectionData();
-                const randomBid = (Math.random() * (parseFloat(maxBid) - parseFloat(minBid)) + parseFloat(minBid)).toFixed(3);
-                logMessage(`[🎯] Placing simulated bid at ${randomBid} SOL (Qty: ${qty})...`);
-            }, refreshSec * 1000);
+            logMessage('[SAFE MODE] Live bidding is disabled. No transaction was created or sent.');
+            logMessage('[REQUIREMENTS] Verify official bid instructions, escrow funding, cancel flow, and emergency STOP before enabling.');
+            alert('Live bidding is disabled until transaction and safety verification is complete.');
         }
 
         function logMessage(text) {
