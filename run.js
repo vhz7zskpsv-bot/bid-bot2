@@ -1,52 +1,22 @@
-const { Connection, Keypair } = require('@solana/web3.js');
-const bs58 = require('bs58');
-const readline = require('readline');
+/**
+ * bid-bot2 safety stub.
+ *
+ * Live bidding is intentionally disabled until Magic Eden bid instructions,
+ * Shared Escrow behavior, cancellation, and emergency STOP are independently
+ * verified. Never paste a wallet seed phrase or private key into this script.
+ */
 
-const rl = readline.createInterface({
-  input: process.stdin,
-  output: process.stdout
-});
-
-console.log("=== SOLANA TRAIT SNIPING & BIDDING TERMINAL ===");
-console.log("=============================================");
-
-rl.question('Enter Solana Collection Slug / Name: ', (collection) => {
-  rl.question('Enter Minimum Bid (SOL): ', (minBid) => {
-    rl.question('Enter Maximum Bid (SOL): ', (maxBid) => {
-      rl.question('Enter Quantity to Snipe/Bid: ', (qty) => {
-        
-        // Yahan terminal runtime par private key mangega
-        rl.question('Enter your Solana Private Key (Base58): ', async (privateKeyInput) => {
-          
-          console.log("\n---------------------------------------------");
-          console.log(" [✔] Initializing Blockchain Connection...");
-          console.log(` [📦] Collection: ${collection}`);
-          console.log(` [📉] Min Bid: ${minBid} SOL`);
-          console.log(` [📈] Max Bid: ${maxBid} SOL`);
-          console.log(` [🔢] Quantity: ${qty}`);
-          
-          try {
-            // Free public RPC URL ya default RPC use hoga
-            const RPC_URL = "https://api.mainnet-beta.solana.com";
-            const connection = new Connection(RPC_URL, 'confirmed');
-            
-            const trimmedKey = privateKeyInput.trim();
-            const wallet = Keypair.fromSecretKey(bs58.decode(trimmedKey));
-            
-            console.log(` [🔑] Wallet Connected: ${wallet.publicKey.toBase58()}`);
-            
-            const balance = await connection.getBalance(wallet.publicKey);
-            console.log(` [💰] Wallet Balance: ${balance / 1e9} SOL`);
-            console.log(" [🚀] Status: Scanning traits & ready to place bids on orderbook...");
-            
-          } catch (error) {
-            console.log(" [❌] Error: Invalid Private Key or Connection failed!", error.message);
-          }
-
-          console.log("---------------------------------------------");
-          rl.close();
-        });
-      });
-    });
-  });
-});
+console.log("=== SOLANA TRAIT BIDDING TERMINAL ===");
+console.log("STATUS: SAFE MODE — LIVE BIDDING DISABLED");
+console.log("");
+console.log("This script does not request private keys, sign transactions,");
+console.log("deposit to escrow, place bids, or submit any blockchain transaction.");
+console.log("");
+console.log("Verification required before implementation:");
+console.log("1. Supported Magic Eden bid-instruction route");
+console.log("2. Shared Escrow deposit and balance accounting");
+console.log("3. Bid cancellation and recovery of reserved funds");
+console.log("4. Emergency STOP that prevents all future submissions");
+console.log("5. Max Bid and configurable outbid increment enforcement");
+console.log("");
+console.log("No transaction has been created or sent.");
